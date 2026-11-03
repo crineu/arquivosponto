@@ -7,11 +7,33 @@ Pré-requisitos:
 * [GNU Stow](https://www.gnu.org/software/stow/)
 
 ```bash
-git clone git@github.com:crineu/arquivosponto.git ~/arquivosponto
-git clone https://github.com/crineu/arquivosponto ~/arquivosponto
+git clone https://github.com/crineu/arquivosponto.git ~/arquivosponto
 cd ~/arquivosponto
-stow [nome_do_diretório]
 ```
+
+**Recomendado: use o TUI para gerenciar os pacotes Stow**
+
+```bash
+cd _tui && ./build.sh && cd ..
+./tui
+```
+
+Ou manualmente:
+
+```bash
+stow mise
+stow zsh
+chsh -s /usr/bin/zsh
+stow wezterm
+stow gitconfig
+stow zellij
+stow neovim
+stow vscode
+stow ruby
+stow scripts
+```
+
+Veja `ATALHOS.md` para atalhos rápidos.
 
 ---
 
@@ -26,14 +48,14 @@ mise use --global [plugin]@[version]
 mise user --global [ruby zellij lazygit neovim ripgrep bat]@latest
 ```
 
-## :hammer: WezTerm https://wezfurlong.org/wezterm/
 
+## :hammer: WezTerm https://wezfurlong.org/wezterm/
 
 ```bash
 stow wezterm
 ```
 
-* `~/.wezterm.lua` # configurações, atalhos etc
+Config em `~/.wezterm.lua`.
 
 
 ## :hammer: ZSH
@@ -45,17 +67,20 @@ stow zsh
 chsh -s /usr/bin/zsh
 ```
 
-Define o _shell_ como ZSH e habilita:
+* Prompt com git, aliases, zmv.
+* Arquivos `*.zsh` em `~/.zsh_extras/` são auto-sourced.
+* Arquivos `_*` viram completions (mise, zellij, ruby, docker etc.).
+* Neovim e outros via extras.
 
-* Prompt com git status na linha de comando e alias:
-* ZMV
-  - `zmv  'batata-(*)' 'banana.$1'` <-- :scream:
+**Ordem de inicialização**: .zshenv → .zprofile → .zshrc → .zlogin (ver detalhes no README antigo).
 
-### Personalizações
+## :hammer: NeoVim
 
-Arquivos `*.zsh` em `$HOME/.zsh_extras` serão automaticamente _sourced_ quando o login for efetuado.
+```bash
+stow neovim
+```
 
-Arquivos `_*` em `$HOME/.zsh_extras` serão automaticamente usados como _completions.
+Define `EDITOR=nvim` e `VISUAL=nvim` via `neovim/.zsh_extras/neovim.zsh`.
 
 
 ### Ordem de inicialização dos arquivos:
@@ -64,31 +89,30 @@ Arquivos `_*` em `$HOME/.zsh_extras` serão automaticamente usados como _complet
 * `.zlogin`: carregado em _login shells_ após `.zshrc`; compila _zcompdump_ em segundo plano pois é processo lento e feito 1x / login;
 * `.zprofile` : similar a `.zlogin` mas carregado antes de `.zshrc` (`.zprofile` e  `.zshrc` são ignorados em _non-login non-interactive shells - so I learned a trick from Prezto that declares environment variables in _.zprofile_ and uses .zshenv_ to source _.zprofile_ (e.g. .zprofile and .zshenv). This way, non-login non-interactive shells will receive proper variable initialisations).
 * `.zshrc`: carregado em _interactive shells_; contém a parte principal das configurações do ZSH.
-
-
-## :hammer: Scripts
+## :hammer: Scripts (~/bin)
 
 ```bash
 stow scripts
 ```
 
-Scripts úteis ligados em `~/bin`
+Scripts úteis em `scripts/bin/`:
+- docker_mysql8.sh
+- docker_host_pg17.sh / pg11.sh (Postgres com network host)
+- speed_shell (testa performance de shell)
 
-
-## :hammer: Zellij
+## :hammer: Zellij (substituto do tmux)
 
 ```bash
 stow zellij
 ```
 
-* `~/.config/zellij/config/kdl` configurações do Zellij
-
+Config em `~/.config/zellij/config.kdl` + layouts.
 
 ## :hammer: Gitconfig
 
 ```bash
 stow gitconfig
-git config -l --show-origin     # mostra configurações e origem
+git config -l --show-origin
 ```
 
 * `~/.gitconfig` configurações, definição de arquivos padrão e aliases:
@@ -110,64 +134,45 @@ stow vscode
 * `~/.config/Code - OSS/User/settings.json`
 * `~/.config/Code - OSS/User/keybindings.json`
 
+## :hammer: Ruby
+
+```bash
+stow ruby
+```
+
+* `~/.gemrc`
+* Completions zsh para bundle/rails.
 
 ---
 
 # :volcano: Remoção completa
 
+Use o TUI (tecla `x`) ou:
+
 ```bash
 cd ~/arquivosponto
-
 for folder in */ ; do
-  stow -D -n "$folder"
+  stow -D -n "$folder"  # primeiro dry-run
 done
-
+# Depois remova sem -n se OK
 cd ..
 rm -rf arquivosponto
 ```
-
 
 ---
 
 # Ferramentas Legadas
 
-## :hammer: ASDF https://asdf-vm.com/#/core-manage-asdf-vm
+## :hammer: ASDF → substituído por **Mise**
 
-> Substituído pelo Mise
+## :hammer: Tmux → substituído por **Zellij**
 
-```bash
-stow asdf
-asdf plugin-list-all
-asdf plugin-add {ruby, go, zellij, tmux}
-asdf install {ruby, go, zellij, tmux} _version_number
-asdf global {ruby, go, zellij, tmux} _version_number
-```
+## :hammer: Vim → substituído por **NeoVim**
 
-## :hammer: Tmux
+(Ver seções acima para configs atuais. Plugins legados como NERDTree não são mais usados.)
 
-> Substituído pelo Zellij
+---
 
-```bash
-stow tmux
-```
+**Dica**: Sempre teste com dry-run no TUI (`i` ou `d`) ou `stow -n` antes de aplicar mudanças. Commit usando aliases do gitconfig.
 
-* `~/.tmux.conf` configurações do tmux
-* `~/.tmux.conf.user` crie esse arquivo para configurações pessoais
-* `~/bin/tmux_dev_env.sh` exemplo de automatização ao iniciar tmux (necessita `~/bin` presente no `$PATH`)
-* `CTRL` + `a` como comando padrão
-
-
-## :hammer: Vim
-
-> Substituído pelo NeoVIM
-
-```bash
-stow vim
-# vim versão > 8
-git clone https://github.com/preservim/nerdtree.git ~/.vim/pack/vendor/start/nerdtree
-vim -u NONE -c "helptags ~/.vim/pack/vendor/start/nerdtree/doc" -c q
-```
-
-* `~/.vimrc` configurações do vim
-* `~/.vimrc.before` crie esse arquivo para configurações pessoais
-* plugins recomendado: [NERDTree](https://github.com/preservim/nerdtree) (`CTRL` + `n`)
+Atualizado com informações do codebase (TUI refactor, mise tools expandidos, scripts docker, neovim).
