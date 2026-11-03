@@ -60,7 +60,8 @@
     "jdk.telemetry.enabled": false,
     "diffEditor.ignoreTrimWhitespace": true,
     "diffEditor.renderSideBySide": false,
-    "chat.viewSessions.orientation": "stacked",
     "claudeCode.preferredLocation": "panel",
-    "go.toolsManagement.autoUpdate": true
+    "go.toolsManagement.autoUpdate": true,
+    "chat.viewSessions.orientation": "stacked",
+    "claudeCode.hideOnboarding": true
 }

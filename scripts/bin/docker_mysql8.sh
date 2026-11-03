@@ -43,15 +43,14 @@ info() {
 }
 
 verifica_volume_local() {
-  if [ -d "$VOLUME_LOCAL" ]
-  then
-      e_sucesso "$VOLUME_LOCAL"
+  if [ -d "$VOLUME_LOCAL" ]; then
+    e_sucesso "$VOLUME_LOCAL"
   else
-      e_erro "$VOLUME_LOCAL"
-      printf "\n"
-      printf "mkdir $VOLUME_LOCAL"
-      printf "\n\n"
-      exit 1
+    e_erro "$VOLUME_LOCAL"
+    printf "\n"
+    printf "mkdir $VOLUME_LOCAL"
+    printf "\n\n"
+    exit 1
   fi
 }
 
@@ -65,8 +64,7 @@ inicializa_docker() {
     -e MYSQL_DATABASE="$DATABASE" \
     "$BANCO:$BANCO_VERSAO" --default-authentication-plugin=mysql_native_password
 }
-    # --detach \
-
+# --detach \
 
 # Mysql >= 8 usa plugin de autenticação novo que pacote 'mysql' do node não suporta
 # Por isso '--default-authentication-plugin=mysql_native_password' se mostra necessário
@@ -76,7 +74,6 @@ inicializa_docker() {
 # ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'docker';
 # ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'docker';
 # FLUSH PRIVILEGES;
-
 
 info
 inicializa_docker
