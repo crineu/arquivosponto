@@ -111,8 +111,6 @@ stow vscode
 * `~/.config/Code - OSS/User/keybindings.json`
 
 
-
----
 ---
 
 # :volcano: Remoção completa
@@ -144,17 +142,6 @@ asdf plugin-add {ruby, go, zellij, tmux}
 asdf install {ruby, go, zellij, tmux} _version_number
 asdf global {ruby, go, zellij, tmux} _version_number
 ```
-
-## :hammer: Alacritty
-
-> Substituído pelo WezTerm
-
-```bash
-stow alacritty
-```
-
-* `~/.alacritty` configurações padrão do terminal Alacritty
-
 
 ## :hammer: Tmux
 
