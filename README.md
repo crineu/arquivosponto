@@ -68,7 +68,8 @@ chsh -s /usr/bin/zsh
 ```
 
 * Prompt com git, aliases, zmv.
-* Arquivos `*.zsh` em `~/.zsh_extras/` são auto-sourced.
+* `z <dir>` para navegação inteligente (zoxide substitui fasd; `zi` interativo com fzf agora instalado).
+* Arquivos `*.zsh` em `~/.zsh_extras/` são auto-sourced (zoxide.zsh limpa cache do fasd, mise.zsh etc.).
 * Arquivos `_*` viram completions (mise, zellij, ruby, docker etc.).
 * Neovim e outros via extras.
 

@@ -1,4 +1,5 @@
-# .zsh files in this folder will be automatically sourced
+# .zsh files in this folder will be automatically sourced (before Prezto).
+# Files starting with _ are used for completions (fpath).
 
-# EXAMPLE
-# echo "alias dkls='docker image ls'" > docker.zsh
+# zoxide.zsh - replaces fasd `j` with zoxide (smarter cd/jump)
+# docker.zsh, mise.zsh, zellij.zsh, neovim.zsh etc.
