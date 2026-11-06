@@ -5,12 +5,12 @@
 Personal dotfiles repository managed with **GNU Stow**. Each top-level directory (e.g. `zsh/`, `mise/`, `gitconfig/`) is a Stow package. Run `stow <package>` to symlink configs from the package to `~/$HOME`.
 
 Includes:
-- Zsh + vendored Prezto customizations with extras
-- Mise for tool version management (lazygit, neovim, zellij, eza, fd, bat, ripgrep, lazydocker, claude-code, crush, go, node, ruby, rust, etc.)
+- Zsh + vendored Prezto customizations with extras (fasd fully removed)
+- Mise for tool version management (lazygit, neovim, zellij, eza, fd, bat, ripgrep, lazydocker, claude-code, crush, fzf, zoxide, go, node, ruby, rust, etc.)
 - Configs for Wezterm, Zellij, Neovim, VSCode, Git, Ruby, scripts (docker helpers)
 - **Go TUI** in `_tui/` for interactive Stow management with live status (✅/⚠️/❌ + colors)
 
-Repo in Portuguese (PT-BR). See `README.md` and `ATALHOS.md` for user setup. Recent updates: TUI refactor (status-aware, static builds, tests), expanded mise tools, scripts/bin docker helpers.
+Repo in Portuguese (PT-BR). See `README.md` and `ATALHOS.md` for user setup. Recent updates: TUI refactor (status-aware, static builds, tests), expanded mise tools (incl. fzf+zoxide), fasd fully removed in favor of zoxide (`z` + `zi`), scripts/bin docker helpers.
 
 ## Directory Structure
 
@@ -54,7 +54,7 @@ Config: `mise/.config/mise/config.toml`
 
 ```bash
 stow mise
-mise use --global go@1.22.4          # Or latest for lazygit, ripgrep, bat, neovim, zellij, etc.
+mise use --global lazygit@latest neovim@latest zellij@latest eza@latest fd@latest bat@latest ripgrep@latest lazydocker@latest claude-code@latest crush@latest fzf@latest zoxide@latest
 mise ls                              # List installed
 mise current                         # Active versions
 ```
@@ -76,10 +76,11 @@ golangci-lint run            # Lint (via mise)
 stow zsh
 chsh -s /usr/bin/zsh
 ```
-- `*.zsh` in `~/.zsh_extras/` auto-sourced.
+- `*.zsh` in `~/.zsh_extras/` auto-sourced (zoxide.zsh, mise.zsh, docker.zsh etc.).
 - `_*` files used as completions (mise, zellij, neovim, ruby, docker).
 - Neovim: sets EDITOR/VISUAL=nvim via neovim/.zsh_extras/neovim.zsh
 - Ruby: bundle/rails completions.
+- **zoxide**: default command `z <query>` (replaces fasd; `zi` for fzf interactive). zoxide.zsh cleans old fasd cache, inits with `zoxide init zsh`. fzf added to mise. Fasd module removed from pmodule list in dot-zpreztorc (cache cleaned on shell start).
 
 ## Code Patterns
 
@@ -101,7 +102,7 @@ chsh -s /usr/bin/zsh
   | JSON   | vscode/.config/Code/User/{settings,keybindings}.json |
   | INI    | gitconfig/dot-gitconfig + commit-template |
 
-- **Zsh**: Prezto modules (git, ruby, prompt, etc.) + overrides in `zsh/`, `.zsh_extras/` for docker, mise, etc. Git aliases in gitconfig.
+- **Zsh**: Prezto modules (git, ruby, prompt, directory, utility, etc.) + overrides in `zsh/`, `.zsh_extras/` for zoxide (`z`/`zi`), docker, mise, zellij, neovim. Git aliases in gitconfig. Fasd module fully removed (no load + cache cleanup).
 
 ## Testing & Linting
 
@@ -135,7 +136,7 @@ chsh -s /usr/bin/zsh
 ## Recommended Improvements (Linux-only)
 
 1. Migrate Prezto to lighter alternative (zinit/starship) for faster shell; port customs to zsh_extras.
-2. Add via mise: `starship`, `direnv`, `fzf`, `zoxide`.
+2. Add via mise: `starship`, `direnv` (zoxide + fzf already included).
 3. Add GitHub Actions CI: test stow dry-runs across packages, Go tests/lint, mise verify.
 4. Expand TUI: add bulk stow, filter by status, integrate with mise.
 5. Document all stow packages in README (neovim, ruby, scripts).

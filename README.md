@@ -39,15 +39,16 @@ Veja `ATALHOS.md` para atalhos rápidos.
 
 # Lista de ferramentas recomendadas
 
-## :hammer: Mise-en-place https://mise.jdx.dev/
+## :hammer: Mise https://mise.jdx.dev/
 
 ```bash
-curl https://mise.run | sh
 stow mise
-mise use --global [plugin]@[version]
-mise user --global [ruby zellij lazygit neovim ripgrep bat]@latest
+mise use --global lazygit@latest neovim@latest zellij@latest eza@latest fd@latest bat@latest ripgrep@latest lazydocker@latest claude-code@latest crush@latest fzf@latest zoxide@latest
+mise ls
+mise current
 ```
 
+Config em `mise/.config/mise/config.toml` (go, node, ruby, rust, java, maven, vhs, ffmpeg, ttyd, yarn etc.). Usa `.ruby-version` para Ruby.
 
 ## :hammer: WezTerm https://wezfurlong.org/wezterm/
 
@@ -57,10 +58,7 @@ stow wezterm
 
 Config em `~/.wezterm.lua`.
 
-
-## :hammer: ZSH
-
-* Install [Z Shell](http://zsh.sourceforge.net/Doc/Release/Introduction.html)
+## :hammer: ZSH + Prezto
 
 ```bash
 stow zsh
@@ -68,8 +66,8 @@ chsh -s /usr/bin/zsh
 ```
 
 * Prompt com git, aliases, zmv.
-* `z <dir>` para navegação inteligente (zoxide substitui fasd; `zi` interativo com fzf agora instalado).
-* Arquivos `*.zsh` em `~/.zsh_extras/` são auto-sourced (zoxide.zsh limpa cache do fasd, mise.zsh etc.).
+* `z <dir>` para navegação inteligente (zoxide substitui fasd; `zi` interativo com fzf).
+* Arquivos `*.zsh` em `~/.zsh_extras/` são auto-sourced (zoxide.zsh limpa cache do fasd, mise.zsh, docker.zsh etc.).
 * Arquivos `_*` viram completions (mise, zellij, ruby, docker etc.).
 * Neovim e outros via extras.
 
@@ -116,15 +114,9 @@ stow gitconfig
 git config -l --show-origin
 ```
 
-* `~/.gitconfig` configurações, definição de arquivos padrão e aliases:
-  - `gba`, `gbb`: branchs e conexões remotas;
-  - `gst`, `gsc`: git status, git commit
-  - `glg`, `gld`, `glb`, `glc` - distintos tipos de log
-* `~/.gitconfig.user` crie esse arquivo para configurações pessoais
-* `~/.gitconfig.commit-template.txt` como o nome indica
-* `~/.gitignore` para ignores file
-
-
+* Aliases: `gba`, `gst`, `glg`, `gld` etc.
+* Use `~/.gitconfig.user` para configs pessoais.
+* Template de commit e .gitignore global.
 
 ## :hammer: VS Code
 
@@ -132,8 +124,7 @@ git config -l --show-origin
 stow vscode
 ```
 
-* `~/.config/Code - OSS/User/settings.json`
-* `~/.config/Code - OSS/User/keybindings.json`
+Configs em `~/.config/Code/User/{settings.json, keybindings.json}` (ou Code - OSS).
 
 ## :hammer: Ruby
 
@@ -165,10 +156,9 @@ rm -rf arquivosponto
 # Ferramentas Legadas
 
 ## :hammer: ASDF → substituído por **Mise**
-
 ## :hammer: Tmux → substituído por **Zellij**
-
 ## :hammer: Vim → substituído por **NeoVim**
+## :hammer: fasd/j → substituído por **zoxide** (`z` / `zi`)
 
 (Ver seções acima para configs atuais. Plugins legados como NERDTree não são mais usados.)
 
@@ -176,4 +166,4 @@ rm -rf arquivosponto
 
 **Dica**: Sempre teste com dry-run no TUI (`i` ou `d`) ou `stow -n` antes de aplicar mudanças. Commit usando aliases do gitconfig.
 
-Atualizado com informações do codebase (TUI refactor, mise tools expandidos, scripts docker, neovim).
+Atualizado com zoxide (z/zi + fzf), remoção completa de fasd, mise tools atuais e TUI.
