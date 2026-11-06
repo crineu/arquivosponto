@@ -5,8 +5,7 @@
 Personal dotfiles repository managed with **GNU Stow**. Each top-level directory (e.g. `zsh/`, `mise/`, `gitconfig/`) is a Stow package. Run `stow <package>` to symlink configs from the package to `~/$HOME`.
 
 Includes:
-- Zsh + vendored Prezto customizations with extras (fasd fully removed)
-- Mise for tool version management (lazygit, neovim, zellij, eza, fd, bat, ripgrep, lazydocker, claude-code, crush, fzf, zoxide, go, node, ruby, rust, etc.)
+- Lightweight Zsh (no Prezto) + Starship prompt, zoxide, fzf, mise
 - Configs for Wezterm, Zellij, Neovim, VSCode, Git, Ruby, scripts (docker helpers)
 - **Go TUI** in `_tui/` for interactive Stow management with live status (✅/⚠️/❌ + colors)
 
@@ -70,17 +69,18 @@ go test ./...                # Unit tests (status, stow simulation, folders)
 golangci-lint run            # Lint (via mise)
 ```
 
-### Zsh/Prezto
+### Zsh (lightweight + Starship)
 
 ```bash
 stow zsh
 chsh -s /usr/bin/zsh
+mise use --global starship@latest
 ```
-- `*.zsh` in `~/.zsh_extras/` auto-sourced (zoxide.zsh, mise.zsh, docker.zsh etc.).
-- `_*` files used as completions (mise, zellij, neovim, ruby, docker).
-- Neovim: sets EDITOR/VISUAL=nvim via neovim/.zsh_extras/neovim.zsh
-- Ruby: bundle/rails completions.
-- **zoxide**: default command `z <query>` (replaces fasd; `zi` for fzf interactive). zoxide.zsh cleans old fasd cache, inits with `zoxide init zsh`. fzf added to mise. Fasd module removed from pmodule list in dot-zpreztorc (cache cleaned on shell start).
+
+- No Prezto (removed to fix noglob and other issues)
+- Starship prompt (fast, configurable in `~/starship.toml`)
+- zoxide (`z`/`zi`), fzf, mise, docker, zellij, neovim extras in `.zsh_extras/`
+- Minimal `.zshrc`, `.zprofile`, `.zshenv`
 
 ## Code Patterns
 
@@ -102,7 +102,7 @@ chsh -s /usr/bin/zsh
   | JSON   | vscode/.config/Code/User/{settings,keybindings}.json |
   | INI    | gitconfig/dot-gitconfig + commit-template |
 
-- **Zsh**: Prezto modules (git, ruby, prompt, directory, utility, etc.) + overrides in `zsh/`, `.zsh_extras/` for zoxide (`z`/`zi`), docker, mise, zellij, neovim. Git aliases in gitconfig. Fasd module fully removed (no load + cache cleanup).
+- **Zsh**: Minimal config (no Prezto). Uses Starship prompt, zoxide (`z`/`zi`), fzf, mise activation, docker/zellij/neovim aliases in `.zsh_extras/`. `.zpreztorc` kept only for reference.
 
 ## Testing & Linting
 
@@ -135,7 +135,7 @@ chsh -s /usr/bin/zsh
 
 ## Recommended Improvements (Linux-only)
 
-1. Migrate Prezto to lighter alternative (zinit/starship) for faster shell; port customs to zsh_extras.
+1. Prezto removido (causava noglob e lentidão). Agora Zsh minimal + Starship.
 2. Add via mise: `starship`, `direnv` (zoxide + fzf already included).
 3. Add GitHub Actions CI: test stow dry-runs across packages, Go tests/lint, mise verify.
 4. Expand TUI: add bulk stow, filter by status, integrate with mise.

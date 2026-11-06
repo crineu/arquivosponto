@@ -23,6 +23,8 @@ vhs = "latest"
 ffmpeg = "latest"
 ttyd = "latest"
 yarn = "1.22.22"
+usage = "latest"
+fzf = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["ruby"]

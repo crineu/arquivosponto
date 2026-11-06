@@ -1,0 +1,36 @@
+# Starship prompt config (minimal, fast, cross-shell)
+# https://starship.rs
+
+format = """$directory$git_branch$git_status$cmd_duration$line_break$character"""
+
+[directory]
+truncation_length = 3
+truncate_to_repo = false
+style = "bold cyan"
+
+[git_branch]
+style = "bold purple"
+
+[git_status]
+style = "bold yellow"
+
+[character]
+success_symbol = "[➜](bold green)"
+error_symbol = "[✗](bold red)"
+
+[cmd_duration]
+min_time = 500
+style = "bold yellow"
+format = "[$duration]($style) "
+
+# Disable modules you don't need for even faster startup
+[aws]
+disabled = true
+[azure]
+disabled = true
+[gcloud]
+disabled = true
+[kubernetes]
+disabled = true
+[package]
+disabled = true

@@ -5,26 +5,21 @@
 #   Sorin Ionescu <sorin.ionescu@gmail.com>
 #
 
-# Custom folder where personal configuration must be added
-if [ -d $HOME/.zsh_extras/ ]; then
-  if [ "$(ls -A $HOME/.zsh_extras/)" ]; then
-    for config_file ($HOME/.zsh_extras/*.zsh) source $config_file
-  fi
+# Executes commands at the start of an interactive session.
+
+# Source all extras first (mise, zoxide, starship, aliases, docker, neovim, zellij)
+if [[ -d $HOME/.zsh_extras ]]; then
+  for f in $HOME/.zsh_extras/*.zsh; do
+    source $f
+  done
 fi
 
-# Completions files in the same folder; must start with "_"
+# Completions
 fpath=(~/.zsh_extras $fpath)
-# initialise completions with ZSH's compinit
-autoload -Uz compinit && compinit
+autoload -Uz compinit && compinit -C
 
-
-# Source Prezto.
-if [[ -s "${ZDOTDIR:-$HOME}/arquivosponto/prezto/init.zsh" ]]; then
-  source "${ZDOTDIR:-$HOME}/arquivosponto/prezto/init.zsh"
-fi
-
-# Customize to your needs...
-
-# No shared historby between sessions
+# No shared history between sessions
 unsetopt SHARE_HISTORY
 setopt NO_SHARE_HISTORY
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
