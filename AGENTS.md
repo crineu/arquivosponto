@@ -2,141 +2,109 @@
 
 ## Overview
 
-Personal dotfiles repository managed with **GNU Stow**. Each top-level directory (e.g. `zsh/`, `mise/`, `gitconfig/`) is a Stow package. Run `stow <package>` to symlink configs from the package to `~/$HOME`.
+Personal dotfiles repository managed with **GNU Stow**. Each top-level directory (e.g. `zsh/`, `mise/`, `starship/`) is a Stow package. Run `stow <package>` to symlink configs to `$HOME`.
 
 Includes:
-- Lightweight Zsh (no Prezto) + Starship prompt, zoxide, fzf, mise
-- Configs for Wezterm, Zellij, Neovim, VSCode, Git, Ruby, scripts (docker helpers)
-- **Go TUI** in `_tui/` for interactive Stow management with live status (✅/⚠️/❌ + colors)
+- Lightweight Zsh (no Prezto) + Starship, zoxide, fzf, eza, mise
+- Configs for Wezterm, Zellij, Neovim, VSCode, Git, Ruby, scripts
+- **Go TUI** in `_tui/` for interactive Stow management
 
-Repo in Portuguese (PT-BR). See `README.md` and `ATALHOS.md` for user setup. Recent updates: TUI refactor (status-aware, static builds, tests), expanded mise tools (incl. fzf+zoxide), fasd fully removed in favor of zoxide (`z` + `zi`), scripts/bin docker helpers.
+Repo in Portuguese (PT-BR). See `README.md` and `ATALHOS.md`.
 
 ## Directory Structure
 
 ```
 arquivosponto/
-├── zsh/, mise/, wezterm/, zellij/, gitconfig/, vscode/, neovim/, ruby/, scripts/  # Stow packages
-├── _tui/               # Go TUI source (main.go, stow.go, status.go, styles.go, folders.go, home_finder.go, *_test.go, build.sh, demo.tape)
-├── prezto/             # Vendored Zsh Prezto modules (used by zsh/)
-├── tui                 # Static binary produced by _tui/build.sh
-├── README.md           # User setup guide (PT)
-├── AGENTS.md           # This file - for AI agents
-├── ATALHOS.md          # Quick install shortcuts (PT)
-└── .stowrc             # Stow: --dir=., --target=${HOME}, --dotfiles, --verbose=2
+├── zsh/, mise/, starship/, wezterm/, zellij/, gitconfig/, vscode/, neovim/, ruby/, scripts/
+├── _tui/               # Go TUI (main.go, stow.go, status.go, styles.go, folders.go, home_finder.go, *_test.go, build.sh)
+├── prezto/             # Vendored; not stowed (skipPackages)
+├── tui                 # Static binary from _tui/build.sh
+├── README.md, AGENTS.md, ATALHOS.md
+└── .stowrc             # --dir=., --target=${HOME}, --dotfiles, --verbose=2
 ```
 
 ## Essential Commands
 
-### Stow (Symlink Management)
+### Stow
 
 ```bash
-stow zsh                          # Install symlinks to $HOME
-stow -D zsh                       # Uninstall (delete symlinks)
-stow -n -v=2 zsh                  # Dry-run + verbose
+stow zsh
+stow -D zsh
+stow -n starship
 ```
 
-**TUI for Stow** (strongly recommended):
+**TUI:**
 ```bash
-cd _tui
-./build.sh                        # Builds static, portable binary to ../tui
-cd ..
-./tui                             # Launch TUI
+cd _tui && ./build.sh && cd .. && ./tui
 ```
-- Lists all packages with status emoji + color (green=installed, orange=outdated, gray=not installed).
-- Auto-refreshes status after actions using symlink inspection.
-- **Keys**: ↑↓ select, `/` filter, `i`/`Enter`/`p` preview, `a` apply, `d` preview rm, `x` remove, `r` restow, `R` preview restow, `ctrl+u`/`ctrl+d` scroll output, `esc` close, `q` quit.
-- Status panel shows stow command output in a scrollable viewport sized to the terminal.
+- Status: green=installed, orange=outdated, gray=not installed
+- **Keys**: ↑↓ select, `/` filter, `i`/`Enter`/`p` preview, `a` stow, `d` preview rm, `x` remove, `r` restow, `R` preview restow, `ctrl+u`/`ctrl+d` scroll, `esc` close, `q` quit
+- `prezto/` is excluded from the package list
 
-### Mise (Tool Versions)
+### Mise
 
 Config: `mise/.config/mise/config.toml`
 
 ```bash
 stow mise
-mise use --global lazygit@latest neovim@latest zellij@latest eza@latest fd@latest bat@latest ripgrep@latest lazydocker@latest claude-code@latest crush@latest fzf@latest zoxide@latest
-mise ls                              # List installed
-mise current                         # Active versions
+mise install
+mise ls
 ```
+
+Tools include starship, zoxide, fzf, eza, neovim, zellij, lazygit, go, node, ruby, rust, java, claude-code, crush. `idiomatic_version_file_enable_tools = ["ruby"]`.
 
 ### Development (Go _tui/)
 
 ```bash
 cd _tui
-go mod tidy                  # Fix deps/LSP
-./build.sh                   # Preferred: static Linux binary (CGO=0, trimmed)
-go run main.go               # Dev run
-go test ./...                # Unit tests (status, stow simulation, folders)
-golangci-lint run            # Lint (via mise)
+go mod tidy
+./build.sh
+go test ./...
+golangci-lint run
 ```
 
-### Zsh (lightweight + Starship)
+### Zsh + Starship
 
 ```bash
 stow zsh
+stow starship
 chsh -s /usr/bin/zsh
-mise use --global starship@latest
 ```
 
-- No Prezto (removed to fix noglob and other issues)
-- Starship prompt (fast, configurable in `~/starship.toml`)
-- zoxide (`z`/`zi`), fzf, mise, docker, zellij, neovim extras in `.zsh_extras/`
-- Minimal `.zshrc`, `.zprofile`, `.zshenv`
+- No Prezto. Minimal `.zshrc` / `.zprofile` / `.zshenv`
+- Starship: package `starship/.config/starship.toml` → `~/.config/starship.toml` (Catppuccin Powerline, palette `catppuccin_macchiato`; `$ruby` in format). Init only in `zsh/.zsh_extras/starship.zsh` — do not hardcode `STARSHIP_CONFIG`
+- Extras: aliases (eza), zoxide (`z`/`zi`), history+fzf Ctrl+R, mise, docker, zellij, neovim
 
 ## Code Patterns
 
-- **Go (_tui/)**: Bubble Tea TUI (Charmbracelet). 
-  - `main.go`: Model with list, key handling (a/x/i/d/r), itemDelegate for status-colored rendering with emojis.
-  - `status.go`: Status type (NotInstalled=❌, Outdated=⚠️, Installed=✅), methods.
-  - `stow.go`: `runStow(flag, pkg)` (run as tea.Cmd from the `actions` key table in main.go); errors stay in the panel (no os.Exit). CalculateStatus walks package files and checks each `$HOME` target resolves (EvalSymlinks) to the repo file, covering folded dirs.
-  - `styles.go`: Lipgloss with Charm colors (primary green #22C36B, warning orange, muted).
-  - `folders.go/home_finder.go`: Discover stow packages.
-  - Tests: comprehensive with temp dirs for stow simulation.
-  - Keys: i/a/d/x/r/R; stow runs as tea.Cmd; status computed at startup.
-
-- **Configs**:
-  | Format | Examples |
-  |--------|----------|
-  | TOML   | mise/.config/mise/config.toml |
-  | Lua    | wezterm/dot-wezterm.lua |
-  | KDL    | zellij/.config/zellij/config.kdl + layouts/default.kdl |
-  | JSON   | vscode/.config/Code/User/{settings,keybindings}.json |
-  | INI    | gitconfig/dot-gitconfig + commit-template |
-
-- **Zsh**: Minimal config (no Prezto). Uses Starship prompt, zoxide (`z`/`zi`), fzf, mise activation, docker/zellij/neovim aliases in `.zsh_extras/`. `.zpreztorc` kept only for reference.
+- **Go (_tui/)**: Bubble Tea. Status at startup; stow as `tea.Cmd`; errors stay in the panel. `CalculateStatus` walks package files vs `$HOME` symlinks. `folders.go` skips `prezto` and requires `dot-*` / `.config` / `.zsh_extras` / `bin`.
+- **Configs**: TOML (mise, starship), Lua (wezterm), KDL (zellij), JSON (vscode), INI (gitconfig).
 
 ## Testing & Linting
 
-- **Go**: `go test ./...` (now has tests for status/stow/folders). 
-- `golangci-lint run`.
-- LSP: run `go mod tidy` first to resolve deps.
-- No other test suites or CI.
+- `cd _tui && go test ./...`
+- `golangci-lint run`
+- No CI.
 
 ## Gotchas
 
-- **Stow Target**: Always `$HOME` (`.stowrc` with `--dotfiles`). `dot-xxx` becomes `.xxx`; supports nested `.config/`.
-- **Status Calc**: Heuristic based on actual symlinks present vs package files; handles scripts/bin by checking ~/bin, ~/.local/bin.
-- **Go Imports**: `go mod tidy` required.
-- **Prezto Vendored**: Full in `prezto/`; customize only via `zsh/`.
-- **Scripts**: Not empty - `scripts/bin/` has docker_mysql8.sh, docker_host_pg*.sh, speed_shell.
-- **Mise Ruby**: idiomatic_version_file_enable_tools = ["ruby"].
-- **Changes**: Always preview with TUI (`i`/`d`) or `stow -n` before real ops. Use git aliases (from gitconfig: gba, gst, glg etc.).
+- Stow target is `$HOME` (`--dotfiles`). `dot-xxx` → `.xxx`; nested `.config/` is used as-is.
+- Starship config lives in the `starship/` package, not repo root.
+- Scripts: `scripts/bin/` (docker mysql/pg, speed_shell).
+- Preview with TUI or `stow -n` before applying.
 
 ## Memory for Agents
 
-- Build: `cd _tui && ./build.sh` (static tui binary)
-- Run: `./tui` (or `go run _tui/main.go`)
+- Build: `cd _tui && ./build.sh`
+- Run: `./tui`
 - Test: `cd _tui && go test ./...`
-- Lint: `golangci-lint run`
-- Stow: prefer TUI; `stow <pkg>`; dry-run with `-n -v=2`
-- Mise: `mise use --global ...@latest`; config.toml has full list incl. AI tools (claude-code, crush)
+- Stow: prefer TUI; `stow <pkg>`
+- Starship: `stow starship` → `~/.config/starship.toml`
 
-**Only document observed facts. Updated from codebase scan (post TUI refactor, 2026).**
+**Only document observed facts.**
 
-## Recommended Improvements (Linux-only)
+## Recommended Improvements
 
-1. Prezto removido (causava noglob e lentidão). Agora Zsh minimal + Starship.
-2. Add via mise: `starship`, `direnv` (zoxide + fzf already included).
-3. Add GitHub Actions CI: test stow dry-runs across packages, Go tests/lint, mise verify.
-4. Expand TUI: add bulk stow, filter by status, integrate with mise.
-5. Document all stow packages in README (neovim, ruby, scripts).
-
+1. GitHub Actions: stow dry-run, Go tests/lint
+2. Nerd Font install is still manual (mise has no nerd-fonts plugin)
+3. TUI: bulk stow, filter by status

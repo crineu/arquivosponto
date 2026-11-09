@@ -5,24 +5,26 @@ Meus arquivos ponto – famosos _dotfiles_
 Pré-requisitos:
 * [Git](https://git-scm.com/)
 * [GNU Stow](https://www.gnu.org/software/stow/)
+* [Nerd Font](https://www.nerdfonts.com/) (ícones do Starship/eza)
 
 ```bash
 git clone https://github.com/crineu/arquivosponto.git ~/arquivosponto
 cd ~/arquivosponto
 ```
 
-**Recomendado: use o TUI para gerenciar os pacotes Stow**
+**Recomendado: TUI para gerenciar pacotes Stow**
 
 ```bash
 cd _tui && ./build.sh && cd ..
 ./tui
 ```
 
-Ou manualmente:
+Ou:
 
 ```bash
 stow mise
 stow zsh
+stow starship
 chsh -s /usr/bin/zsh
 stow wezterm
 stow gitconfig
@@ -33,22 +35,43 @@ stow ruby
 stow scripts
 ```
 
-Veja `ATALHOS.md` para atalhos rápidos.
+Veja `ATALHOS.md`.
 
 ---
 
-# Lista de ferramentas recomendadas
+# Ferramentas
 
 ## :hammer: Mise https://mise.jdx.dev/
 
 ```bash
 stow mise
-mise use --global lazygit@latest neovim@latest zellij@latest eza@latest fd@latest bat@latest ripgrep@latest lazydocker@latest claude-code@latest crush@latest fzf@latest zoxide@latest
+mise install
 mise ls
-mise current
 ```
 
-Config em `mise/.config/mise/config.toml` (go, node, ruby, rust, java, maven, vhs, ffmpeg, ttyd, yarn etc.). Usa `.ruby-version` para Ruby.
+Config: `mise/.config/mise/config.toml` (starship, zoxide, fzf, eza, neovim, zellij, lazygit, go, node, ruby, rust, java, claude-code, crush, etc.). Ruby usa `.ruby-version`.
+
+## :hammer: ZSH (sem Prezto)
+
+```bash
+stow zsh
+stow starship
+chsh -s /usr/bin/zsh
+```
+
+* Prompt **Starship** (preset Catppuccin Powerline, paleta `catppuccin_macchiato`)
+* `z` / `zi` (zoxide + fzf)
+* `ll` `la` `lh` `ls` via **eza**
+* `Ctrl+R` fuzzy history (fzf)
+* Extras em `~/.zsh_extras/` (aliases, starship, zoxide, history, mise, docker, zellij, neovim)
+
+## :hammer: Starship
+
+```bash
+stow starship
+```
+
+Config: `starship/.config/starship.toml` → `~/.config/starship.toml`. Init em `zsh/.zsh_extras/starship.zsh` (sem path hardcoded).
 
 ## :hammer: WezTerm https://wezfurlong.org/wezterm/
 
@@ -56,22 +79,7 @@ Config em `mise/.config/mise/config.toml` (go, node, ruby, rust, java, maven, vh
 stow wezterm
 ```
 
-Config em `~/.wezterm.lua`.
-
-## :hammer: ZSH + Prezto
-
-```bash
-stow zsh
-chsh -s /usr/bin/zsh
-```
-
-* Prompt com git, aliases, zmv.
-* `z <dir>` para navegação inteligente (zoxide substitui fasd; `zi` interativo com fzf).
-* Arquivos `*.zsh` em `~/.zsh_extras/` são auto-sourced (zoxide.zsh limpa cache do fasd, mise.zsh, docker.zsh etc.).
-* Arquivos `_*` viram completions (mise, zellij, ruby, docker etc.).
-* Neovim e outros via extras.
-
-**Ordem de inicialização**: .zshenv → .zprofile → .zshrc → .zlogin (ver detalhes no README antigo).
+`~/.wezterm.lua`
 
 ## :hammer: NeoVim
 
@@ -79,33 +87,25 @@ chsh -s /usr/bin/zsh
 stow neovim
 ```
 
-Define `EDITOR=nvim` e `VISUAL=nvim` via `neovim/.zsh_extras/neovim.zsh`.
+`EDITOR`/`VISUAL=nvim` via `neovim/.zsh_extras/neovim.zsh`.
 
-
-### Ordem de inicialização dos arquivos:
-
-* `.zshenv`: invocado sempre; deve ser conciso e meramente inicializar as variáveis necessárias;
-* `.zlogin`: carregado em _login shells_ após `.zshrc`; compila _zcompdump_ em segundo plano pois é processo lento e feito 1x / login;
-* `.zprofile` : similar a `.zlogin` mas carregado antes de `.zshrc` (`.zprofile` e  `.zshrc` são ignorados em _non-login non-interactive shells - so I learned a trick from Prezto that declares environment variables in _.zprofile_ and uses .zshenv_ to source _.zprofile_ (e.g. .zprofile and .zshenv). This way, non-login non-interactive shells will receive proper variable initialisations).
-* `.zshrc`: carregado em _interactive shells_; contém a parte principal das configurações do ZSH.
 ## :hammer: Scripts (~/bin)
 
 ```bash
 stow scripts
 ```
 
-Scripts úteis em `scripts/bin/`:
-- docker_mysql8.sh
-- docker_host_pg17.sh / pg11.sh (Postgres com network host)
-- speed_shell (testa performance de shell)
+- `docker_mysql8.sh`
+- `docker_host_pg17.sh` / `docker_host_pg11.sh`
+- `speed_shell`
 
-## :hammer: Zellij (substituto do tmux)
+## :hammer: Zellij
 
 ```bash
 stow zellij
 ```
 
-Config em `~/.config/zellij/config.kdl` + layouts.
+`~/.config/zellij/config.kdl` + layouts.
 
 ## :hammer: Gitconfig
 
@@ -114,9 +114,7 @@ stow gitconfig
 git config -l --show-origin
 ```
 
-* Aliases: `gba`, `gst`, `glg`, `gld` etc.
-* Use `~/.gitconfig.user` para configs pessoais.
-* Template de commit e .gitignore global.
+Aliases (`gba`, `gst`, `glg`, …). Pessoal em `~/.gitconfig.user`.
 
 ## :hammer: VS Code
 
@@ -124,7 +122,7 @@ git config -l --show-origin
 stow vscode
 ```
 
-Configs em `~/.config/Code/User/{settings.json, keybindings.json}` (ou Code - OSS).
+`~/.config/Code/User/{settings,keybindings}.json`
 
 ## :hammer: Ruby
 
@@ -132,38 +130,29 @@ Configs em `~/.config/Code/User/{settings.json, keybindings.json}` (ou Code - OS
 stow ruby
 ```
 
-* `~/.gemrc`
-* Completions zsh para bundle/rails.
+`~/.gemrc` + completions bundle/rails.
 
 ---
 
-# :volcano: Remoção completa
+# :volcano: Remoção
 
-Use o TUI (tecla `x`) ou:
+TUI tecla `x`, ou:
 
 ```bash
 cd ~/arquivosponto
 for folder in */ ; do
-  stow -D -n "$folder"  # primeiro dry-run
+  stow -D -n "$folder"
 done
-# Depois remova sem -n se OK
-cd ..
-rm -rf arquivosponto
 ```
 
 ---
 
-# Ferramentas Legadas
+# Legado
 
-## :hammer: ASDF → substituído por **Mise**
-## :hammer: Tmux → substituído por **Zellij**
-## :hammer: Vim → substituído por **NeoVim**
-## :hammer: fasd/j → substituído por **zoxide** (`z` / `zi`)
+* ASDF → Mise
+* Tmux → Zellij
+* Vim → NeoVim
+* fasd/`j` → zoxide (`z` / `zi`)
+* Prezto → Zsh minimal + Starship
 
-(Ver seções acima para configs atuais. Plugins legados como NERDTree não são mais usados.)
-
----
-
-**Dica**: Sempre teste com dry-run no TUI (`i` ou `d`) ou `stow -n` antes de aplicar mudanças. Commit usando aliases do gitconfig.
-
-Atualizado com zoxide (z/zi + fzf), remoção completa de fasd, mise tools atuais e TUI.
+Preview sempre: TUI (`i`/`d`) ou `stow -n`.
