@@ -44,8 +44,8 @@ cd ..
 ```
 - Lists all packages with status emoji + color (green=installed, orange=outdated, gray=not installed).
 - Auto-refreshes status after actions using symlink inspection.
-- **Keys**: ↑↓ select, `i`/`Enter`/`p` = preview/dry-stow, `a` = apply stow, `d` = dry-remove, `x` = remove, `r` = restow, `esc` = clear status, `q` = quit.
-- Status panel shows stow command output.
+- **Keys**: ↑↓ select, `/` filter, `i`/`Enter`/`p` preview, `a` apply, `d` preview rm, `x` remove, `r` restow, `R` preview restow, `ctrl+u`/`ctrl+d` scroll output, `esc` close, `q` quit.
+- Status panel shows stow command output in a scrollable viewport sized to the terminal.
 
 ### Mise (Tool Versions)
 
@@ -87,11 +87,11 @@ mise use --global starship@latest
 - **Go (_tui/)**: Bubble Tea TUI (Charmbracelet). 
   - `main.go`: Model with list, key handling (a/x/i/d/r), itemDelegate for status-colored rendering with emojis.
   - `status.go`: Status type (NotInstalled=❌, Outdated=⚠️, Installed=✅), methods.
-  - `stow.go`: StowAdd/Dry/Rem/Restow funcs (exec stow -n or real), CalculateStatus() inspects symlinks for dot-*/.config/* and ~/bin/*, recursive walk for nested.
+  - `stow.go`: `runStow(flag, pkg)` (run as tea.Cmd from the `actions` key table in main.go); errors stay in the panel (no os.Exit). CalculateStatus walks package files and checks each `$HOME` target resolves (EvalSymlinks) to the repo file, covering folded dirs.
   - `styles.go`: Lipgloss with Charm colors (primary green #22C36B, warning orange, muted).
   - `folders.go/home_finder.go`: Discover stow packages.
   - Tests: comprehensive with temp dirs for stow simulation.
-  - Keymap expanded beyond old s/d/r/c.
+  - Keys: i/a/d/x/r/R; stow runs as tea.Cmd; status computed at startup.
 
 - **Configs**:
   | Format | Examples |
@@ -120,7 +120,6 @@ mise use --global starship@latest
 - **Scripts**: Not empty - `scripts/bin/` has docker_mysql8.sh, docker_host_pg*.sh, speed_shell.
 - **Mise Ruby**: idiomatic_version_file_enable_tools = ["ruby"].
 - **Changes**: Always preview with TUI (`i`/`d`) or `stow -n` before real ops. Use git aliases (from gitconfig: gba, gst, glg etc.).
-- Minor: stow.go has linter suggestion for CutPrefix (not fixed per task).
 
 ## Memory for Agents
 

@@ -7,49 +7,45 @@ import (
 	"strings"
 )
 
-func ListArquivosPontoTools() []string {
-	var tools []string
+// skipPackages are repo dirs that look like packages but must not be stowed.
+var skipPackages = map[string]bool{
+	"prezto": true,
+}
 
+// ListArquivosPontoTools returns the stow packages found at the repo root.
+func ListArquivosPontoTools() []string {
 	repoPath := ArquivosPontoFolder()
 	files, err := os.ReadDir(repoPath)
 	if err != nil {
-		// Graceful fallback: return empty list instead of crashing
 		fmt.Fprintf(os.Stderr, "Warning: could not read directory %s: %v\n", repoPath, err)
-		return tools
+		return nil
 	}
 
+	var tools []string
 	for _, file := range files {
-		if file.IsDir() {
-			name := file.Name()
-			if strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") {
-				continue
-			}
-			// Validate it's a stow package: contains dot-* files/dirs or is non-empty
-			if isValidStowPackage(name) {
-				tools = append(tools, name)
-			}
+		name := file.Name()
+		if !file.IsDir() || strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") || skipPackages[name] {
+			continue
+		}
+		if isStowPackage(filepath.Join(repoPath, name)) {
+			tools = append(tools, name)
 		}
 	}
 	return tools
 }
 
-// isValidStowPackage checks if directory contains stow-managed files (dot-* prefix)
-func isValidStowPackage(dirName string) bool {
-	fullPath := filepath.Join(ArquivosPontoFolder(), dirName)
-	entries, err := os.ReadDir(fullPath)
+// isStowPackage reports whether dir has at least one entry stow would link
+// into $HOME: a dotfile (dot-foo or .foo) or a bin/ folder.
+func isStowPackage(dir string) bool {
+	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return false
 	}
-
-	if len(entries) == 0 {
-		return false // empty dir is not a valid stow package
-	}
-
-	for _, entry := range entries {
-		if strings.HasPrefix(entry.Name(), "dot-") {
+	for _, e := range entries {
+		name := e.Name()
+		if strings.HasPrefix(name, "dot-") || strings.HasPrefix(name, ".") || name == "bin" {
 			return true
 		}
 	}
-	// Also accept if directory has any content (common case for stow packages)
-	return true
+	return false
 }

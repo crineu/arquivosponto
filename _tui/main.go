@@ -4,59 +4,19 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strings"
 
-	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/list"
+	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 )
 
-var (
-	// Green  = "#25A065"
-	// White  = "#FFFDF5"
-	// Pink   = "#FF06B7"
-	// Gray   = "#768676"
-	// Yellow = "#FF9F1C"
-	// Key bindings are defined in keys.go
-)
-
-// item represents a stow package with its installation status
 type item struct {
 	name   string
 	status Status
 }
 
 func (i item) FilterValue() string { return i.name }
-func (i item) String() string      { return i.name }
-
-type listKeyMap struct {
-	stowAdd    key.Binding
-	stowRemove key.Binding
-	stowRestow key.Binding
-	stowCheck  key.Binding
-}
-
-func newListKeyMap() *listKeyMap {
-	return &listKeyMap{
-		stowAdd: key.NewBinding(
-			key.WithKeys("s"),
-			key.WithHelp("s", "stow tool"),
-		),
-		stowRemove: key.NewBinding(
-			key.WithKeys("d"),
-			key.WithHelp("d", "delete tool"),
-		),
-		stowRestow: key.NewBinding(
-			key.WithKeys("r"),
-			key.WithHelp("r", "restow tool"),
-		),
-		stowCheck: key.NewBinding(
-			key.WithKeys("c"),
-			key.WithHelp("c", "check tool status"),
-		),
-	}
-}
 
 type itemDelegate struct{}
 
@@ -68,57 +28,90 @@ func (d itemDelegate) Render(w io.Writer, m list.Model, index int, listItem list
 	if !ok {
 		return
 	}
-
-	// Determine style based on status
-	var statusStyle lipgloss.Style
-	switch i.status {
-	case Installed:
-		statusStyle = installedStyle
-	case Outdated:
-		statusStyle = outdatedStyle
-	case NotInstalled:
-		statusStyle = notInstalledStyle
-	default:
-		statusStyle = itemStyle
-	}
-
-	str := fmt.Sprintf("%s %s", i.status.Emoji(), i.name)
-	rendered := statusStyle.Render(str)
-
-	fn := func(s ...string) string { return rendered }
+	str := i.status.Emoji() + " " + i.name
 	if index == m.Index() {
-		fn = func(s ...string) string {
-			return selectedItemStyle.Render("▶ " + strings.Join(s, "-"))
-		}
+		fmt.Fprint(w, selectedItemStyle.Render("▶ "+str))
+		return
 	}
+	fmt.Fprint(w, statusStyles[i.status].Render(str))
+}
 
-	fmt.Fprint(w, fn(str))
+// action is a stow invocation bound to a key.
+type action struct {
+	flag  string
+	label string
+}
+
+var actions = map[string]action{
+	"i":     {"-Sn", "preview stow"},
+	"enter": {"-Sn", "preview stow"},
+	"p":     {"-Sn", "preview stow"},
+	"a":     {"-S", "stow"},
+	"d":     {"-Dn", "preview remove"},
+	"x":     {"-D", "remove"},
+	"r":     {"-R", "restow"},
+	"R":     {"-Rn", "preview restow"},
+}
+
+// Previews (dry-run): i/⏎ stow, d remove, R restow.
+const helpText = "a stow • x remove • r restow • i/⏎ d R preview • ^u/^d scroll • / filter • esc close • q quit"
+
+type stowFinishedMsg struct {
+	name   string
+	output string
 }
 
 type model struct {
 	list     list.Model
-	keys     *listKeyMap
-	choice   string
-	status   []string
+	output   viewport.Model
+	choice   string // package shown in the output panel ("" = panel closed)
+	title    string
+	text     string // raw stow output, re-wrapped on resize
+	running  bool
 	quitting bool
-	statuses map[string]Status // package name -> stow status
+	width    int
+	height   int
 }
 
-func (m *model) refreshStatus(idx int) {
-	if idx < 0 || idx >= len(m.list.Items()) {
+func newModel(items []list.Item) model {
+	l := list.New(items, itemDelegate{}, 40, 24)
+	l.Title = "⭐ Arquivos Ponto"
+	l.SetShowHelp(false)
+	l.Styles.Title = titleStyle
+	l.Styles.PaginationStyle = paginationStyle
+	return model{list: l, output: viewport.New(0, 0)}
+}
+
+func (m model) Init() tea.Cmd { return nil }
+
+// layout sizes the list and the output panel to fit the terminal exactly,
+// so long stow output scrolls inside the panel instead of overflowing.
+func (m *model) layout() {
+	if m.width == 0 {
 		return
 	}
-	if it, ok := m.list.Items()[idx].(item); ok {
-		st := CalculateStatus(it.name)
-		it.status = st
-		m.list.SetItem(idx, it)
+	frameW, frameH := borderStyle.GetFrameSize()
+	bodyH := max(m.height-1-frameH, 3) // 1 line for help
+
+	if m.choice == "" {
+		m.list.SetSize(max(m.width-frameW, 20), bodyH)
+		return
 	}
+
+	listW := min(30, (m.width-2*frameW)/2)
+	m.list.SetSize(listW, bodyH)
+
+	m.output.Width = max(m.width-listW-2*frameW, 10)
+	m.output.Height = max(bodyH-2, 1) // title + blank line
+	m.output.SetContent(lipgloss.NewStyle().Width(m.output.Width).Render(m.text))
 }
 
-func (m model) Init() tea.Cmd {
-	// Calculate all statuses synchronously at startup
-	for i := range m.list.Items() {
-		m.refreshStatus(i)
+func (m *model) refreshStatus(name string) tea.Cmd {
+	for i, li := range m.list.Items() {
+		if it, ok := li.(item); ok && it.name == name {
+			it.status = CalculateStatus(name)
+			return m.list.SetItem(i, it)
+		}
 	}
 	return nil
 }
@@ -126,64 +119,41 @@ func (m model) Init() tea.Cmd {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
-		m.list.SetWidth(msg.Width)
+		m.width, m.height = msg.Width, msg.Height
+		m.layout()
 		return m, nil
 
+	case stowFinishedMsg:
+		m.running = false
+		m.text = msg.output
+		m.layout()
+		m.output.GotoTop()
+		return m, m.refreshStatus(msg.name)
+
 	case tea.KeyMsg:
-		switch keypress := msg.String(); keypress {
+		if m.list.FilterState() == list.Filtering {
+			break
+		}
+		key := msg.String()
+		switch key {
 		case "q", "ctrl+c":
 			m.quitting = true
 			return m, tea.Quit
-
-		case "r":
-			i, ok := m.list.SelectedItem().(item)
-			if ok {
-				m.choice = i.name
-				m.status = StowRestowDry(m.choice)
-				m.refreshStatus(m.list.Index())
-			}
-			return m, nil
-
-		case "d":
-			i, ok := m.list.SelectedItem().(item)
-			if ok {
-				m.choice = i.name
-				m.status = StowRemDry(m.choice)
-				m.refreshStatus(m.list.Index())
-			}
-			return m, nil
-
-		case "i", "enter", "p":
-			i, ok := m.list.SelectedItem().(item)
-			if ok {
-				m.choice = i.name
-				m.status = StowAddDry(m.choice)
-				m.refreshStatus(m.list.Index())
-			}
-			return m, nil
-
 		case "esc":
-			m.choice = ""
-			m.status = nil
-			return m, nil
-
-		case "a":
-			i, ok := m.list.SelectedItem().(item)
-			if ok {
-				m.choice = i.name
-				m.status = StowAdd(m.choice)
-				m.refreshStatus(m.list.Index())
+			if m.choice != "" {
+				m.choice = ""
+				m.layout()
+				return m, nil
 			}
+		case "ctrl+d":
+			m.output.HalfPageDown()
 			return m, nil
-
-		case "x":
-			i, ok := m.list.SelectedItem().(item)
-			if ok {
-				m.choice = i.name
-				m.status = StowRem(m.choice)
-				m.refreshStatus(m.list.Index())
-			}
+		case "ctrl+u":
+			m.output.HalfPageUp()
 			return m, nil
+		}
+		if act, ok := actions[key]; ok {
+			return m.startStow(act)
 		}
 	}
 
@@ -192,29 +162,38 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
-func helpView() string {
-	return keyHelpStyle.Render("i/⏎/p preview  •  a apply  •  d preview rm  •  x remove  •  r restow  •  esc close  •  q quit")
+func (m model) startStow(act action) (tea.Model, tea.Cmd) {
+	it, ok := m.list.SelectedItem().(item)
+	if !ok || m.running {
+		return m, nil
+	}
+	m.running = true
+	m.choice = it.name
+	m.title = fmt.Sprintf("%s — %s", it.name, act.label)
+	m.text = act.label + "..."
+	m.layout()
+	return m, func() tea.Msg {
+		return stowFinishedMsg{name: it.name, output: runStow(act.flag, it.name)}
+	}
 }
 
 func (m model) View() string {
 	if m.quitting {
 		return quitTextStyle.Render("👋 Até mais")
 	}
-	if m.choice != "" {
-		titleMsg := statusTextStyle.Render(fmt.Sprintf("%s stow output: ", m.choice))
-		outputMsg := stowTextStyle.Render(strings.Join(m.status[:], "\n"))
-
-		helpLine := helpView()
-		return lipgloss.JoinVertical(
-			lipgloss.Left,
-			lipgloss.JoinHorizontal(
-				lipgloss.Top,
-				borderStyle.Render(m.list.View()),
-				borderStyle.Render(titleMsg+outputMsg)),
-			helpLine)
+	if m.width == 0 {
+		return ""
 	}
-	helpLine := helpView()
-	return lipgloss.JoinVertical(lipgloss.Left, borderStyle.Render(m.list.View()), helpLine)
+	body := borderStyle.Render(lipgloss.NewStyle().Width(m.list.Width()).MaxWidth(m.list.Width()).Render(m.list.View()))
+	if m.choice != "" {
+		panel := lipgloss.JoinVertical(lipgloss.Left,
+			outputTitleStyle.MaxWidth(m.output.Width).Render(m.title),
+			"",
+			outputTextStyle.Render(m.output.View()))
+		body = lipgloss.JoinHorizontal(lipgloss.Top, body, borderStyle.Render(panel))
+	}
+	help := keyHelpStyle.MaxWidth(m.width).Render(helpText)
+	return lipgloss.JoinVertical(lipgloss.Left, body, help)
 }
 
 func main() {
@@ -234,32 +213,12 @@ func main() {
 	}
 
 	var items []list.Item
-
-	tools := ListArquivosPontoTools()
-	for _, tool := range tools {
-		items = append(items, item{name: tool, status: NotInstalled})
+	for _, tool := range ListArquivosPontoTools() {
+		items = append(items, item{name: tool, status: CalculateStatus(tool)})
 	}
 
-	const defaultWidth = 14
-	const listHeight = 30
-
-	l := list.New(items, itemDelegate{}, defaultWidth, listHeight)
-	l.Title = "⭐ Arquivos Ponto ⭐\nFerramentas disponíveis"
-	l.SetShowStatusBar(true)
-	l.SetFilteringEnabled(false)
-	l.Styles.Title = titleStyle
-	l.Styles.PaginationStyle = paginationStyle
-	l.Styles.HelpStyle = helpStyle
-
-	m := model{list: l, keys: newListKeyMap()}
-
-	if _, err := tea.NewProgram(m).Run(); err != nil {
+	if _, err := tea.NewProgram(newModel(items), tea.WithAltScreen()).Run(); err != nil {
 		fmt.Println("Error running program:", err)
 		os.Exit(1)
 	}
-}
-
-func RaiseErrorAndExit(msg string, err error) {
-	fmt.Fprintf(os.Stderr, msg+":: error: %v\n", err)
-	os.Exit(1)
 }
