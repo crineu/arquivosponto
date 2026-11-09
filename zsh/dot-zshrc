@@ -1,25 +1,24 @@
-#
-# Executes commands at the start of an interactive session.
-#
-# Authors:
-#   Sorin Ionescu <sorin.ionescu@gmail.com>
-#
+# Interactive shell
 
-# Executes commands at the start of an interactive session.
+# emacs keymap first (EDITOR=nvim would select viins)
+bindkey -e
 
-# Source all extras first (mise, zoxide, starship, aliases, docker, neovim, zellij)
+# Extras (mise, keys, zoxide, starship, aliases, docker, neovim, zellij)
 if [[ -d $HOME/.zsh_extras ]]; then
   for f in $HOME/.zsh_extras/*.zsh; do
     source $f
   done
 fi
 
-# Completions
 fpath=(~/.zsh_extras $fpath)
 autoload -Uz compinit && compinit -C
 
-# No shared history between sessions
 unsetopt SHARE_HISTORY
 setopt NO_SHARE_HISTORY
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_SPACE
+
+# fzf after mise activate so the binary is on PATH
+if (( $+commands[fzf] )); then
+  eval "$(fzf --zsh)"
+fi
