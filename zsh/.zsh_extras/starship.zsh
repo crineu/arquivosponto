@@ -1,5 +1,4 @@
-# starship.zsh - fast prompt (replaces Prezto prompt)
-# https://starship.rs
+# starship.zsh - prompt (config: ~/.config/starship.toml via stow starship)
 
 if (( $+commands[starship] )); then
   eval "$(starship init zsh)"
