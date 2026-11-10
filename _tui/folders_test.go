@@ -27,7 +27,7 @@ func TestListArquivosPontoTools(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, dir := range []string{"_tui", ".git", "prezto"} {
+	for _, dir := range []string{"_tui", ".git"} {
 		if err := os.Mkdir(filepath.Join(tmpDir, dir), 0755); err != nil {
 			t.Fatal(err)
 		}
@@ -51,7 +51,7 @@ func TestListArquivosPontoTools(t *testing.T) {
 			t.Errorf("expected tool %s not found in result: %v", name, tools)
 		}
 	}
-	for _, excluded := range []string{"_tui", ".git", "prezto", "empty"} {
+	for _, excluded := range []string{"_tui", ".git", "empty"} {
 		if slices.Contains(tools, excluded) {
 			t.Errorf("excluded directory %s should not be in result: %v", excluded, tools)
 		}

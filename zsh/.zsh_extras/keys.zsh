@@ -1,4 +1,4 @@
-# Line-editor keys (what Prezto's editor module used to provide)
+# Line-editor keys
 
 WORDCHARS='*?_-.[]~&;!#$%^(){}<>'
 

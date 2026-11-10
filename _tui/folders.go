@@ -7,11 +7,6 @@ import (
 	"strings"
 )
 
-// skipPackages are repo dirs that look like packages but must not be stowed.
-var skipPackages = map[string]bool{
-	"prezto": true,
-}
-
 // ListArquivosPontoTools returns the stow packages found at the repo root.
 func ListArquivosPontoTools() []string {
 	repoPath := ArquivosPontoFolder()
@@ -24,7 +19,7 @@ func ListArquivosPontoTools() []string {
 	var tools []string
 	for _, file := range files {
 		name := file.Name()
-		if !file.IsDir() || strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") || skipPackages[name] {
+		if !file.IsDir() || strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") {
 			continue
 		}
 		if isStowPackage(filepath.Join(repoPath, name)) {

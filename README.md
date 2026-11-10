@@ -51,7 +51,7 @@ mise ls
 
 Config: `mise/.config/mise/config.toml` (starship, zoxide, fzf, eza, neovim, zellij, lazygit, go, node, ruby, rust, java, claude-code, crush, etc.). Ruby usa `.ruby-version`.
 
-## :hammer: ZSH (sem Prezto)
+## :hammer: ZSH
 
 ```bash
 stow zsh
@@ -153,6 +153,5 @@ done
 * Tmux → Zellij
 * Vim → NeoVim
 * fasd/`j` → zoxide (`z` / `zi`)
-* Prezto → Zsh minimal + Starship
 
 Preview sempre: TUI (`i`/`d`) ou `stow -n`.

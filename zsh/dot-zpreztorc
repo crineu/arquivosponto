@@ -1,3 +1,0 @@
-# zpreztorc - kept only for compatibility during migration.
-# Most settings moved to minimal zshrc + starship.
-# Prezto sourcing removed from dot-zshrc. You can delete prezto/ later.
