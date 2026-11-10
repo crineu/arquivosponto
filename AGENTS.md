@@ -72,7 +72,7 @@ chsh -s /usr/bin/zsh
 ```
 
 - No Prezto. Minimal `.zshrc` / `.zprofile` / `.zshenv`
-- Starship: package `starship/.config/starship.toml` → `~/.config/starship.toml` (Catppuccin Powerline, palette `catppuccin_macchiato`; `$ruby` in format). Init only in `zsh/.zsh_extras/starship.zsh` — do not hardcode `STARSHIP_CONFIG`
+- Starship: package `starship/.config/starship.toml` → `~/.config/starship.toml` (Nerd Font Symbols preset). Init only in `zsh/.zsh_extras/starship.zsh` — do not hardcode `STARSHIP_CONFIG`
 - Extras: aliases (eza), zoxide (`z`/`zi`), history+fzf Ctrl+R, mise, docker, zellij, neovim
 
 ## Code Patterns

@@ -59,7 +59,7 @@ stow starship
 chsh -s /usr/bin/zsh
 ```
 
-* Prompt **Starship** (preset Catppuccin Powerline, paleta `catppuccin_macchiato`)
+* Prompt **Starship** (preset Nerd Font Symbols)
 * `z` / `zi` (zoxide + fzf)
 * `ll` `la` `lh` `ls` via **eza**
 * `Ctrl+R` fuzzy history (fzf)
