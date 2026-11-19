@@ -71,7 +71,7 @@ chsh -s /usr/bin/zsh
 
 - Minimal `.zshrc` / `.zprofile` / `.zshenv`
 - Starship: package `starship/.config/starship.toml` → `~/.config/starship.toml` (Nerd Font Symbols preset). Init only in `zsh/.zsh_extras/starship.zsh` — do not hardcode `STARSHIP_CONFIG`
-- Extras: aliases (eza), zoxide (`z`/`zi`), history+fzf Ctrl+R, mise, docker, zellij, neovim
+- Extras: aliases (eza), zoxide (`z`/`zi`), shared history+fzf Ctrl+R (5 lines), mise, docker, zellij, neovim
 
 ## Code Patterns
 

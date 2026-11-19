@@ -62,7 +62,7 @@ chsh -s /usr/bin/zsh
 * Prompt **Starship** (preset Nerd Font Symbols)
 * `z` / `zi` (zoxide + fzf)
 * `ll` `la` `lh` `ls` via **eza**
-* `Ctrl+R` fuzzy history (fzf)
+* `Ctrl+R` fuzzy history (fzf, 5 linhas, compartilhado entre shells)
 * Extras em `~/.zsh_extras/` (aliases, starship, zoxide, history, mise, docker, zellij, neovim)
 
 ## :hammer: Starship

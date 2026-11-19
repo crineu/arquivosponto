@@ -13,12 +13,16 @@ fi
 fpath=(~/.zsh_extras $fpath)
 autoload -Uz compinit && compinit -C
 
-unsetopt SHARE_HISTORY
-setopt NO_SHARE_HISTORY
-setopt HIST_IGNORE_DUPS
-setopt HIST_IGNORE_SPACE
-
 # fzf after mise activate so the binary is on PATH
 if (( $+commands[fzf] )); then
   eval "$(fzf --zsh)"
+  if (( $+functions[fzf-history-widget] )); then
+    functions[_fzf-history-widget-orig]=$functions[fzf-history-widget]
+    zle -N _fzf-history-widget-orig
+    fzf-history-widget() {
+      fc -RI 2>/dev/null
+      zle _fzf-history-widget-orig
+    }
+    zle -N fzf-history-widget
+  fi
 fi
