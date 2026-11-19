@@ -23,6 +23,7 @@ config.front_end = "WebGpu"
 config.animation_fps = 90
 config.max_fps = 90
 config.enable_wayland = false
+config.use_ime = false
 
 config.font_size = 13
 wezterm.font_with_fallback({

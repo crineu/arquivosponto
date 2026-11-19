@@ -4,8 +4,11 @@ export EDITOR='nvim'
 export VISUAL='nvim'
 export PAGER='less'
 
-# Language
+# Language: English UI, Portuguese compose so ' + c = ç (not ć)
 export LANG='en_US.UTF-8'
+export LC_CTYPE='pt_BR.UTF-8'
+export GTK_IM_MODULE=cedilla
+export QT_IM_MODULE=cedilla
 
 # Paths
 typeset -gU cdpath fpath mailpath path

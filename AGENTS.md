@@ -87,6 +87,7 @@ chsh -s /usr/bin/zsh
 ## Gotchas
 
 - Stow target is `$HOME` (`--dotfiles`). `dot-xxx` → `.xxx`; nested `.config/` is used as-is.
+- US-intl + pt-BR: `~/.XCompose` maps `' + c` → ç; `LC_CTYPE=pt_BR.UTF-8`; WezTerm `use_ime = false`.
 - Starship config lives in the `starship/` package, not repo root.
 - Scripts: `scripts/bin/` (docker mysql/pg, speed_shell).
 - Preview with TUI or `stow -n` before applying.
